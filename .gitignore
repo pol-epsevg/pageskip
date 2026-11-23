@@ -2,3 +2,5 @@
 
 /.scrapy/
 __pycache__/
+
+tickets_output.json

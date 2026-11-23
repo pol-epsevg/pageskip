@@ -9,13 +9,13 @@ COOKIES_ENABLED = True
 # There's no robots.txt on the ticket website
 ROBOTSTXT_OBEY = False
 
-CONCURRENT_REQUESTS_PER_DOMAIN = 8
+CONCURRENT_REQUESTS_PER_DOMAIN = 1
 AUTOTHROTTLE_ENABLED = True
 AUTOTHROTTLE_START_DELAY = 1
 AUTOTHROTTLE_MAX_DELAY = 15
 AUTOTHROTTLE_TARGET_CONCURRENCY = 4.0
 
-# HTTPCACHE_ENABLED = True # Disabled for debugging
+HTTPCACHE_ENABLED = True
 HTTPCACHE_EXPIRATION_SECS = 86400
 HTTPCACHE_DIR = "httpcache"
 HTTPCACHE_IGNORE_HTTP_CODES = [403, 404, 500]
@@ -29,4 +29,9 @@ FEEDS = {
         'format': 'json',
         'overwrite': True
     }
+}
+
+ITEM_PIPELINES = {
+    "src.pipelines.EmbeddingPipeline": 300,
+    "src.pipelines.ElasticsearchPipeline": 400,
 }

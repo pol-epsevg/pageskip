@@ -110,7 +110,7 @@ class Pageskip(scrapy.Spider):
         return (subject, ticket_number, creation_date)
 
     def parse_ticket(self, response):
-        (subject, ticket_number, creation_date) = parse_header(response)
+        (subject, ticket_number, creation_date) = self.parse_header(response)
 
         description_html = response.xpath(
             '//div[@class="caixa"][.//div[@class="Titol" and normalize-space(text())="Descripció"]]//div[contains(@class, "consultafck")]').getall()

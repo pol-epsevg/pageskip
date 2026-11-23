@@ -20,6 +20,9 @@
           requests
           scrapy
           trafilatura
+          sentence-transformers
+          langchain-text-splitters
+          elasticsearch
         ]);
       in
       {
