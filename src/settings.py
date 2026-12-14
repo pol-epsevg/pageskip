@@ -21,13 +21,16 @@ HTTPCACHE_DIR = "httpcache"
 HTTPCACHE_IGNORE_HTTP_CODES = [403, 404, 500]
 HTTPCACHE_STORAGE = "scrapy.extensions.httpcache.FilesystemCacheStorage"
 
-LOG_LEVEL = 'DEBUG'
+LOG_LEVEL = "INFO"
 
 FEED_EXPORT_ENCODING = "utf-8"
 FEEDS = {
-    'tickets_output.json': {
-        'format': 'json',
-        'overwrite': True
+    "tickets_output.json": {
+        "format": "json",
+        "overwrite": True,
+        "item_export_kwargs": {
+            "fields_to_exclude": ["chunks"],
+        },
     }
 }
 

@@ -8,25 +8,36 @@ from elasticsearch.helpers import bulk
 
 class EmbeddingPipeline:
     def open_spider(self, spider):
-        # I picked this model because searching on huggingface it seemed like it was a relatively small but quite
-        # decent model especially on small languages.
         self.model = SentenceTransformer(
             "microsoft/harrier-oss-v1-0.6b",
-            model_kwargs={"torch_dtype": "bfloat16"}
+            model_kwargs={"torch_dtype": "bfloat16"},
         )
         self.splitter = RecursiveCharacterTextSplitter(
-            chunk_size=512,
-            chunk_overlap=64,
-            separators=["\n\n", "\n", ". ", " ", ""]
+            chunk_size=1200,
+            chunk_overlap=150,
+            separators=["\n\n", "\n", ". ", " ", ""],
         )
 
     def process_item(self, item, spider):
         raw_text = (item.get("text") or "").strip()
-        if not raw_text:
+        subject = (item.get("subject") or "").strip()
+
+        if not raw_text and not subject:
             raise DropItem(f"Empty text for ticket {item.get('number')}")
 
-        full_text = f"Assumpte: {item['subject']}\n\n{raw_text}"
-        chunks = self.splitter.split_text(full_text)
+        body_chunks = self.splitter.split_text(raw_text) if raw_text else []
+
+        if not body_chunks:
+            body_chunks = [subject]
+
+        chunks = []
+        for chunk in body_chunks:
+            chunk = chunk.strip()
+            if len(body_chunks) > 1 and len(chunk) < 80:
+                continue
+            contextualized = f"Assumpte: {subject}\n{chunk}" if subject else chunk
+            chunks.append(contextualized)
+
         embeddings = self.model.encode(chunks, normalize_embeddings=True)
 
         item["chunks"] = [
@@ -69,24 +80,24 @@ class ElasticsearchPipeline:
                         "catalan_elision": {
                             "type": "elision",
                             "articles": ["d", "l", "m", "n", "s", "t"],
-                            "articles_case": True
+                            "articles_case": True,
                         },
                         "catalan_stop": {
                             "type": "stop",
-                            "stopwords": "_catalan_"
+                            "stopwords": "_catalan_",
                         },
                         "catalan_stemmer": {
                             "type": "stemmer",
-                            "language": "catalan"
+                            "language": "catalan",
                         },
                         "spanish_stop": {
                             "type": "stop",
-                            "stopwords": "_spanish_"
+                            "stopwords": "_spanish_",
                         },
                         "spanish_stemmer": {
                             "type": "stemmer",
-                            "language": "spanish"
-                        }
+                            "language": "spanish",
+                        },
                     },
                     "analyzer": {
                         "ca_folded": {
@@ -96,8 +107,8 @@ class ElasticsearchPipeline:
                                 "lowercase",
                                 "asciifolding",
                                 "catalan_stop",
-                                "catalan_stemmer"
-                            ]
+                                "catalan_stemmer",
+                            ],
                         },
                         "es_folded": {
                             "tokenizer": "standard",
@@ -105,13 +116,12 @@ class ElasticsearchPipeline:
                                 "lowercase",
                                 "asciifolding",
                                 "spanish_stop",
-                                "spanish_stemmer"
-                            ]
-                        }
-                    }
+                                "spanish_stemmer",
+                            ],
+                        },
+                    },
                 }
             },
-
             "mappings": {
                 "properties": {
                     "url": {"type": "keyword"},
@@ -121,16 +131,16 @@ class ElasticsearchPipeline:
                         "fields": {
                             "ca": {"type": "text", "analyzer": "ca_folded"},
                             "es": {"type": "text", "analyzer": "es_folded"},
-                            "keyword": {"type": "keyword"}
-                        }
+                            "keyword": {"type": "keyword"},
+                        },
                     },
                     "creation_date": {"type": "date"},
                     "text": {
                         "type": "text",
                         "fields": {
                             "ca": {"type": "text", "analyzer": "ca_folded"},
-                            "es": {"type": "text", "analyzer": "es_folded"}
-                        }
+                            "es": {"type": "text", "analyzer": "es_folded"},
+                        },
                     },
                     "chunks": {
                         "type": "nested",
@@ -142,25 +152,27 @@ class ElasticsearchPipeline:
                                 "type": "dense_vector",
                                 "dims": 1024,
                                 "index": True,
-                                "similarity": "cosine"
-                            }
-                        }
-                    }
+                                "similarity": "cosine",
+                            },
+                        },
+                    },
                 }
-            }
+            },
         }
 
         self.es.indices.create(index=self.index_name, body=mapping)
 
     def process_item(self, item, spider):
         doc_id = item.get("number") or item.get("url")
-        self.buffer.append({
-            "_index": self.index_name,
-            "_id": doc_id,
-            "_source": dict(item),
-        })
+        self.buffer.append(
+            {
+                "_index": self.index_name,
+                "_id": doc_id,
+                "_source": dict(item),
+            }
+        )
 
-        if len(self.buffer) >= 5:
+        if len(self.buffer) >= 16:
             self._flush()
 
         return item
