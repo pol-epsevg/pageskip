@@ -208,7 +208,6 @@ class TicketSearchEngine:
             doc = docs_by_id[doc_id].copy()
             content = doc.get("matched_chunk") or doc.get("text") or ""
             summary = self.summarizer.summarize(
-                query=query,
                 subject=doc.get("subject") or "",
                 content=content,
             )

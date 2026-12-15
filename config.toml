@@ -37,7 +37,7 @@ torch_dtype = "bfloat16"
 batch_size = 16
 
 [models.summary]
-name = "Qwen/Qwen2.5-3B-Instruct"
+name = "Qwen/Qwen3-4B"
 torch_dtype = "bfloat16"
 device_map = "auto"
 max_new_tokens = 55
@@ -64,11 +64,10 @@ Regles estrictes:
 - Basa't ÚNICAMENT en l'assumpte i el contingut del tiquet. No assumeixis mai que la cerca de l'usuari forma part del tiquet si no hi apareix.
 - No donis consells, solucions ni opinions.
 - No comencis amb frases introductòries com 'Aquest tiquet tracta sobre' o 'El tiquet descriu'. Ves directe al problema o petició.
+- Tinguis en compte que no tots els tiquets seràn rellevants a la consulta. En aquest cas, has d'ignorar la consulta i simplement fer el resum.
 """
 
 summary_user = """
-<cerca_usuari>{query}</cerca_usuari>
-
 <tiquet>
 Assumpte: {subject}
 Contingut: {content}

@@ -1,3 +1,4 @@
+import re
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
@@ -15,7 +16,7 @@ class TicketSummarizer:
             device_map=config.device_map,
         )
 
-    def summarize(self, query: str, subject: str, content: str) -> str:
+    def summarize(self, subject: str, content: str) -> str:
         clean_subject = subject.strip()
         clean_content = content.strip()[: self.config.max_content_chars]
 
@@ -23,7 +24,6 @@ class TicketSummarizer:
             return "No ticket description available."
 
         user_prompt = self.prompts.summary_user.format(
-            query=query,
             subject=clean_subject,
             content=clean_content,
         )
@@ -33,9 +33,20 @@ class TicketSummarizer:
             {"role": "user", "content": user_prompt},
         ]
 
-        text_input = self.tokenizer.apply_chat_template(
-            messages, tokenize=False, add_generation_prompt=True
-        )
+        try:
+            text_input = self.tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+                enable_thinking=False,
+            )
+        except TypeError:
+            text_input = self.tokenizer.apply_chat_template(
+                messages,
+                tokenize=False,
+                add_generation_prompt=True,
+            )
+
         inputs = self.tokenizer([text_input], return_tensors="pt").to(self.model.device)
 
         with torch.no_grad():
@@ -47,5 +58,11 @@ class TicketSummarizer:
             )
 
         output_ids = generated_ids[0][inputs.input_ids.shape[1] :]
-        summary = self.tokenizer.decode(output_ids, skip_special_tokens=True).strip()
+        raw_summary = self.tokenizer.decode(output_ids, skip_special_tokens=True)
+
+        # Strip <think>...</think> blocks if a model still produces them
+        summary = re.sub(
+            r"<think>.*?(?:</think>|$)", "", raw_summary, flags=re.DOTALL
+        ).strip()
+
         return " ".join(summary.split())
