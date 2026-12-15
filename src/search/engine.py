@@ -13,6 +13,12 @@ class TicketSearchEngine:
     def __init__(self, config: AppConfig):
         self.cfg = config
         self.es = TicketElasticsearchClient(config.elasticsearch)
+        if not self.es.ping():
+            self.es.close()
+            raise ConnectionError(
+                f"Could not connect to Elasticsearch at {config.elasticsearch.url}"
+            )
+
         self.embedder = TextEmbedder(
             config.embedding_model,
             config.prompts.query_instruction,

@@ -9,10 +9,14 @@ def main() -> None:
     ui = SearchConsoleUI()
     cfg = get_config()
 
-    with ui.console.status(
-        "[bold cyan]Connecting to Elasticsearch & loading models...[/]"
-    ):
-        engine = TicketSearchEngine(cfg)
+    try:
+        with ui.console.status(
+            "[bold cyan]Connecting to Elasticsearch & loading models...[/]"
+        ):
+            engine = TicketSearchEngine(cfg)
+    except ConnectionError as exc:
+        ui.console.print(f"[bold red]Error:[/] {exc}")
+        sys.exit(1)
 
     try:
         while True:

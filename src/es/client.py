@@ -10,6 +10,9 @@ class TicketElasticsearchClient:
         self.config = config
         self.client = Elasticsearch(config.url)
 
+    def ping(self) -> bool:
+        return bool(self.client.ping())
+
     def close(self) -> None:
         self.client.close()
 
