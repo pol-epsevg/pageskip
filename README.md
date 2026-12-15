@@ -58,6 +58,9 @@ tests with the following commands
 python tests/evaluate_mrr.py tests/mrr_queries.json
 ```
 
+Use the `--test-with` flag to set a number of queries used for the test.
+Otherwise all queries will be used.
+
 [epsevg]: https://epsevg.upc.edu
 [stic]: https://epsevg.upc.edu/ca/escola/que-necessites
 [gn6]: https://gn6.upc.edu/epsevg

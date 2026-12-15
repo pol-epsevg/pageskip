@@ -1,5 +1,6 @@
 import argparse
 import json
+import random
 import sys
 from pathlib import Path
 
@@ -342,6 +343,19 @@ def main() -> None:
         action="store_true",
         help="Evaluate across the entire rerank_candidates pool instead of truncating to top_k.",
     )
+    parser.add_argument(
+        "--test-with",
+        type=int,
+        default=None,
+        metavar="N",
+        help="Randomly sample N queries from the evaluation file instead of running all of them.",
+    )
+    parser.add_argument(
+        "--seed",
+        type=int,
+        default=None,
+        help="Random seed for --test-with to get a reproducible subset.",
+    )
     args = parser.parse_args()
 
     console = Console()
@@ -356,6 +370,18 @@ def main() -> None:
     if not dataset:
         console.print("[yellow]Evaluation file is empty.[/]")
         sys.exit(0)
+
+    if args.test_with is not None:
+        if args.test_with <= 0:
+            console.print("[bold red]--test-with must be a positive integer.[/]")
+            sys.exit(1)
+        if args.test_with < len(dataset):
+            rng = random.Random(args.seed)
+            dataset = rng.sample(dataset, args.test_with)
+            console.print(
+                f"[dim]Sampled {len(dataset)} random queries"
+                f"{f' (seed={args.seed})' if args.seed is not None else ''}.[/]"
+            )
 
     cfg = get_config()
     if args.full_rerank:
