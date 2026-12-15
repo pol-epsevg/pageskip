@@ -56,10 +56,14 @@ tests with the following commands
 
 ```bash
 python tests/evaluate_mrr.py tests/mrr_queries.json
+python tests/evaluate_ndcg.py tests/ndcgat5_queries.json
 ```
 
 Use the `--test-with` flag to set a number of queries used for the test.
 Otherwise all queries will be used.
+
+Use the `--seed` flag to have a reproductible pseudo-random choice of test
+queries.
 
 [epsevg]: https://epsevg.upc.edu
 [stic]: https://epsevg.upc.edu/ca/escola/que-necessites

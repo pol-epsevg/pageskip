@@ -1,0 +1,206 @@
+[
+  {
+    "query": "problemes amb el projector o la pantalla a les aules",
+    "relevant tickets": [
+      1586457,
+      1577330,
+      1565539,
+      1586989,
+      1507877
+    ]
+  },
+  {
+    "query": "instal·lar programari als portàtils nous que han arribat",
+    "relevant tickets": [
+      1577849,
+      1577850,
+      1577847,
+      1584685,
+      1584686,
+      1584831,
+      1584833,
+      1585164,
+      1576338
+    ]
+  },
+  {
+    "query": "compra de monitors nous per despatxos i aules",
+    "relevant tickets": [
+      1576715,
+      1585182,
+      1583319,
+      1580426,
+      1576085
+    ]
+  },
+  {
+    "query": "canvis i actualitzacions a la web de recerca i empresa",
+    "relevant tickets": [
+      1555870,
+      1559645,
+      1558000,
+      1562859
+    ]
+  },
+  {
+    "query": "nova xarxa wifi i punts d'accés al campus",
+    "relevant tickets": [
+      1540916,
+      1585445
+    ]
+  },
+  {
+    "query": "alertes de seguretat i antivirus crowdstrike",
+    "relevant tickets": [
+      1585839,
+      1492657
+    ]
+  },
+  {
+    "query": "actualitzar php i vulnerabilitats als servidors web",
+    "relevant tickets": [
+      1580236,
+      1574168
+    ]
+  },
+  {
+    "query": "còpies de seguretat i espai als servidors o nas",
+    "relevant tickets": [
+      1545957,
+      1570977,
+      1576251,
+      1584479
+    ]
+  },
+  {
+    "query": "desplegament i manteniment de l'eina taiga per assignatures",
+    "relevant tickets": [
+      1550389,
+      1584479
+    ]
+  },
+  {
+    "query": "comprar tauleta digital i accessoris",
+    "relevant tickets": [
+      1584683,
+      1583808
+    ]
+  },
+  {
+    "query": "carcasses externes per discs nvme i adaptadors usb",
+    "relevant tickets": [
+      1583756,
+      1585427
+    ]
+  },
+  {
+    "query": "telèfons analògics antics i passar línies a voip",
+    "relevant tickets": [
+      1547660,
+      1557039
+    ]
+  },
+  {
+    "query": "cablejat de xarxa i latiguillos als racks",
+    "relevant tickets": [
+      1556143,
+      1575224,
+      1484101
+    ]
+  },
+  {
+    "query": "equipament nou i renovació del pla tic",
+    "relevant tickets": [
+      1567841,
+      1531512,
+      1576085,
+      1576715,
+      1584685
+    ]
+  },
+  {
+    "query": "ordinador que va molt lent o falla",
+    "relevant tickets": [
+      1586567,
+      1563880,
+      1583238,
+      1577677
+    ]
+  },
+  {
+    "query": "modificacions a la web de mobilitat internacional",
+    "relevant tickets": [
+      1578039,
+      1536466
+    ]
+  },
+  {
+    "query": "pujar documents de qualitat a la web de l'escola",
+    "relevant tickets": [
+      1539158,
+      1537948
+    ]
+  },
+  {
+    "query": "revisió de les càmeres polystudio a les aules",
+    "relevant tickets": [
+      1567812,
+      1585187
+    ]
+  },
+  {
+    "query": "servidor o màquina virtual per pràctiques d'assignatura",
+    "relevant tickets": [
+      1584273,
+      1587033,
+      1350537,
+      1550389
+    ]
+  },
+  {
+    "query": "ordinadors vells que no suporten windows 11",
+    "relevant tickets": [
+      1547119,
+      1576354
+    ]
+  },
+  {
+    "query": "crear nou espai web genweb i correu per grup de recerca",
+    "relevant tickets": [
+      1560472,
+      1485410
+    ]
+  },
+  {
+    "query": "gravar àudio de les reunions amb micròfons o gravadora",
+    "relevant tickets": [
+      1585187,
+      1507877
+    ]
+  },
+  {
+    "query": "equips d'aula que no funcionen abans d'un examen",
+    "relevant tickets": [
+      1583238,
+      1565539,
+      1586989
+    ]
+  },
+  {
+    "query": "gestió i neteja d'usuaris i permisos",
+    "relevant tickets": [
+      1536066,
+      1572529,
+      1576294,
+      1579508
+    ]
+  },
+  {
+    "query": "problemes amb certificats digitals o doble factor",
+    "relevant tickets": [
+      1531131,
+      1577847,
+      1582238
+    ]
+  }
+]
