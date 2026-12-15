@@ -6,7 +6,7 @@ import scrapy
 import trafilatura
 
 from src.config import get_config
-from src.elasticsearch.client import TicketElasticsearchClient
+from src.es.client import TicketElasticsearchClient
 from src.items import TicketItem
 from src.scraper.auth import fetch_session_cookies
 from src.scraper.cleaner import clean_ticket_text

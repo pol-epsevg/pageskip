@@ -4,7 +4,7 @@ from langchain_text_splitters import RecursiveCharacterTextSplitter
 from scrapy.exceptions import DropItem
 
 from src.config import get_config
-from src.elasticsearch.client import TicketElasticsearchClient
+from src.es.client import TicketElasticsearchClient
 from src.models.embedder import TextEmbedder
 
 

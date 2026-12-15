@@ -2,7 +2,7 @@ from elasticsearch import Elasticsearch
 from elasticsearch.helpers import bulk
 
 from src.config import ElasticsearchConfig
-from src.elasticsearch.schema import build_ticket_index_mapping
+from src.es.schema import build_ticket_index_mapping
 
 
 class TicketElasticsearchClient:

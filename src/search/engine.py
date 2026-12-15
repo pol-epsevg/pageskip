@@ -1,7 +1,7 @@
 from typing import Callable
 
 from src.config import AppConfig
-from src.elasticsearch.client import TicketElasticsearchClient
+from src.es.client import TicketElasticsearchClient
 from src.models.embedder import TextEmbedder
 from src.models.reranker import TicketReranker
 from src.models.summarizer import TicketSummarizer
