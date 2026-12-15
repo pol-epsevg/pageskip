@@ -1,0 +1,78 @@
+[elasticsearch]
+url = "http://localhost:9200"
+index_name = "tickets"
+bulk_size = 16
+scroll_timeout = "2m"
+scroll_size = 1000
+embedding_dims = 1024
+
+[scraper]
+allowed_domains = ["gn6.upc.edu"]
+login_url = "https://gn6.upc.edu/epsevg/serveis"
+ticket_website_url = "https://gn6.upc.edu/tiquets/control/**"
+start_url = "https://gn6.upc.edu/tiquets/control/tiquetsEquipConsulta"
+request_payload = "tipusCerca=simple&VIEW_INDEX=1&VIEW_SIZE=30&nomesTancats=on&personaAssignada=11713&cercant=on"
+headless = false
+user_agent = "pageskip/0.1.0 (EPSEVG STIC ticket indexing spider) (+https://github.com/pol-epsevg/pageskip)"
+concurrent_requests_per_domain = 1
+autothrottle_start_delay = 1
+autothrottle_max_delay = 15
+autothrottle_target_concurrency = 4.0
+log_level = "INFO"
+
+[chunking]
+chunk_size = 1200
+chunk_overlap = 150
+min_chunk_length = 80
+separators = ["\n\n", "\n", ". ", " ", ""]
+
+[models.embedding]
+name = "microsoft/harrier-oss-v1-0.6b"
+torch_dtype = "bfloat16"
+
+[models.reranker]
+name = "BAAI/bge-reranker-v2-m3"
+max_length = 1024
+torch_dtype = "bfloat16"
+batch_size = 16
+
+[models.summary]
+name = "Qwen/Qwen2.5-3B-Instruct"
+torch_dtype = "bfloat16"
+device_map = "auto"
+max_new_tokens = 55
+max_content_chars = 1500
+
+[search]
+top_k = 5
+rerank_candidates = 25
+candidate_pool = 40
+rrf_k = 60
+lexical_weight = 1.0
+dense_weight = 1.0
+max_rerank_body_chars = 2500
+
+[prompts]
+query_instruction = """
+Instruct: Given a search query in Catalan or Spanish (which may be a short keyword phrase, a person's name, a classroom or equipment code, a software system, or a problem description), retrieve relevant university IT support tickets.
+Query: {query}
+"""
+
+summary_system = """
+Ets un extractor de resums per a tiquets de suport TIC. La teva única tasca és resumir estrictament els fets descrits al TIQUET en una sola frase concisa en català (màxim 25 paraules).
+Regles estrictes:
+- Basa't ÚNICAMENT en l'assumpte i el contingut del tiquet. No assumeixis mai que la cerca de l'usuari forma part del tiquet si no hi apareix.
+- No donis consells, solucions ni opinions.
+- No comencis amb frases introductòries com 'Aquest tiquet tracta sobre' o 'El tiquet descriu'. Ves directe al problema o petició.
+"""
+
+summary_user = """
+<cerca_usuari>{query}</cerca_usuari>
+
+<tiquet>
+Assumpte: {subject}
+Contingut: {content}
+</tiquet>
+
+Resum en català (1 frase, màxim 25 paraules):
+"""

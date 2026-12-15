@@ -16,13 +16,19 @@
         };
         
         pythonEnv = pkgs.python3.withPackages (ps: with ps; [
-          playwright
-          requests
           scrapy
+          requests
           trafilatura
+
+          playwright
+
           sentence-transformers
           langchain-text-splitters
+          accelerate
+
           elasticsearch
+
+          rich
         ]);
       in
       {

@@ -1,40 +1,27 @@
+from src.config import get_config
+
+_cfg = get_config()
+
 BOT_NAME = "pageskip"
 
-SPIDER_MODULES = ["src.spiders"]
-NEWSPIDER_MODULE = "src.spiders"
+SPIDER_MODULES = ["src.scraper.spiders"]
+NEWSPIDER_MODULE = "src.scraper.spiders"
 
-USER_AGENT = "pageskip/0.1.0 (EPSEVG STIC ticket indexing spider) (+https://github.com/pol-epsevg/pageskip)"
+USER_AGENT = _cfg.scraper.user_agent
 COOKIES_ENABLED = True
-
-# There's no robots.txt on the ticket website
 ROBOTSTXT_OBEY = False
 
-CONCURRENT_REQUESTS_PER_DOMAIN = 1
+CONCURRENT_REQUESTS_PER_DOMAIN = _cfg.scraper.concurrent_requests_per_domain
 AUTOTHROTTLE_ENABLED = True
-AUTOTHROTTLE_START_DELAY = 1
-AUTOTHROTTLE_MAX_DELAY = 15
-AUTOTHROTTLE_TARGET_CONCURRENCY = 4.0
+AUTOTHROTTLE_START_DELAY = _cfg.scraper.autothrottle_start_delay
+AUTOTHROTTLE_MAX_DELAY = _cfg.scraper.autothrottle_max_delay
+AUTOTHROTTLE_TARGET_CONCURRENCY = _cfg.scraper.autothrottle_target_concurrency
 
-HTTPCACHE_ENABLED = True
-HTTPCACHE_EXPIRATION_SECS = 86400
-HTTPCACHE_DIR = "httpcache"
-HTTPCACHE_IGNORE_HTTP_CODES = [403, 404, 500]
-HTTPCACHE_STORAGE = "scrapy.extensions.httpcache.FilesystemCacheStorage"
-
-LOG_LEVEL = "INFO"
-
-FEED_EXPORT_ENCODING = "utf-8"
-FEEDS = {
-    "tickets_output.json": {
-        "format": "json",
-        "overwrite": True,
-        "item_export_kwargs": {
-            "fields_to_exclude": ["chunks"],
-        },
-    }
-}
+HTTPCACHE_ENABLED = False
+LOG_LEVEL = _cfg.scraper.log_level
 
 ITEM_PIPELINES = {
-    "src.pipelines.EmbeddingPipeline": 300,
-    "src.pipelines.ElasticsearchPipeline": 400,
+    "src.scraper.pipelines.SkipUnchangedPipeline": 200,
+    "src.scraper.pipelines.EmbeddingPipeline": 300,
+    "src.scraper.pipelines.ElasticsearchPipeline": 400,
 }

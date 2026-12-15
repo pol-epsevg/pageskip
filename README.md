@@ -24,11 +24,21 @@ the developement environment, run:
 nix develop
 ```
 
+This project provides a default configuration file, but it can be overriden with
+the environment variable `PAGESKIP_CONFIG`.
+
 ## Run
 You can start the spider with the following command:
-```
+```bash
 scrapy crawl pageskip_spider
 ```
+
+## Search
+Run the search tool with the following command
+```bash
+python -m src.search.cli
+```
+You can exit with Ctrl+C or Ctrl+D
 
 > [!IMPORTANT]
 > Note that you'll have to run the spider on a graphical session, since
