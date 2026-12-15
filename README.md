@@ -33,13 +33,6 @@ You can start the spider with the following command:
 scrapy crawl pageskip_spider
 ```
 
-## Search
-Run the search tool with the following command
-```bash
-python -m src.search.cli
-```
-You can exit with Ctrl+C or Ctrl+D
-
 > [!IMPORTANT]
 > Note that you'll have to run the spider on a graphical session, since
 > the authentication process involves opening a browser window with
@@ -48,6 +41,22 @@ You can exit with Ctrl+C or Ctrl+D
 > [!TIP]
 > Only users authorized to access the ticket dashboards will be able to run the
 > spider.
+
+## Search
+Run the search tool with the following command
+```bash
+python -m src.search.cli
+```
+
+You can exit with Ctrl+C or Ctrl+D
+
+## Test retrieval metrics
+The `tests/` directory contains several test and test files. You can run the
+tests with the following commands
+
+```bash
+python tests/evaluate_mrr.py tests/mrr_queries.json
+```
 
 [epsevg]: https://epsevg.upc.edu
 [stic]: https://epsevg.upc.edu/ca/escola/que-necessites
