@@ -5,6 +5,15 @@ from pathlib import Path
 
 from rich.console import Console
 from rich.table import Table
+from rich.progress import (
+    BarColumn,
+    MofNCompleteColumn,
+    Progress,
+    SpinnerColumn,
+    TextColumn,
+    TimeElapsedColumn,
+    TimeRemainingColumn,
+)
 
 from src.config import AppConfig, get_config
 from src.es.client import TicketElasticsearchClient
@@ -224,57 +233,72 @@ def evaluate_dataset(
     table.add_column("Lex / Dense", justify="center", style="dim")
     table.add_column("Rerank Score", justify="right")
 
-    for item in dataset:
-        target_id = normalize_id(item["id"])
-        query = item["query"]
+    progress = Progress(
+        SpinnerColumn(),
+        TextColumn("[bold cyan]{task.description}"),
+        BarColumn(),
+        MofNCompleteColumn(),
+        TimeElapsedColumn(),
+        TimeRemainingColumn(),
+        console=console,
+    )
 
-        results = evaluator.retrieve(query, top_k=top_k)
+    with progress:
+        for item in progress.track(dataset, description="Evaluating queries..."):
+            target_id = normalize_id(item["id"])
+            query = item["query"]
 
-        found_rank: int | None = None
-        matched_res: dict | None = None
-        for res in results:
-            if (
-                normalize_id(res["number"]) == target_id
-                or normalize_id(res["es_id"]) == target_id
-            ):
-                found_rank = res["rank"]
-                matched_res = res
-                break
+            results = evaluator.retrieve(query, top_k=top_k)
 
-        if found_rank is not None and matched_res is not None:
-            rr = 1.0 / found_rank
-            reciprocal_ranks.append(rr)
-            if found_rank == 1:
-                hits_at_1 += 1
-            if found_rank <= 3:
-                hits_at_3 += 1
-            if found_rank <= 5:
-                hits_at_5 += 1
-            hits_at_k += 1
+            found_rank: int | None = None
+            matched_res: dict | None = None
+            for res in results:
+                if (
+                    normalize_id(res["number"]) == target_id
+                    or normalize_id(res["es_id"]) == target_id
+                ):
+                    found_rank = res["rank"]
+                    matched_res = res
+                    break
 
-            rank_style = "bold green" if found_rank == 1 else "yellow"
-            lex_str = f"#{matched_res['lex_rank']}" if matched_res["lex_rank"] else "—"
-            dense_str = (
-                f"#{matched_res['dense_rank']}" if matched_res["dense_rank"] else "—"
-            )
-            table.add_row(
-                target_id,
-                query,
-                f"[{rank_style}]#{found_rank}[/]",
-                f"{rr:.4f}",
-                f"{lex_str} / {dense_str}",
-                f"{matched_res['rerank_score']:.3f}",
-            )
-        else:
-            reciprocal_ranks.append(0.0)
-            table.add_row(
-                target_id,
-                query,
-                "[bold red]MISS[/]",
-                "0.0000",
-                "—",
-                "—",
-            )
+            if found_rank is not None and matched_res is not None:
+                rr = 1.0 / found_rank
+                reciprocal_ranks.append(rr)
+                if found_rank == 1:
+                    hits_at_1 += 1
+                if found_rank <= 3:
+                    hits_at_3 += 1
+                if found_rank <= 5:
+                    hits_at_5 += 1
+                hits_at_k += 1
+
+                rank_style = "bold green" if found_rank == 1 else "yellow"
+                lex_str = (
+                    f"#{matched_res['lex_rank']}" if matched_res["lex_rank"] else "—"
+                )
+                dense_str = (
+                    f"#{matched_res['dense_rank']}"
+                    if matched_res["dense_rank"]
+                    else "—"
+                )
+                table.add_row(
+                    target_id,
+                    query,
+                    f"[{rank_style}]#{found_rank}[/]",
+                    f"{rr:.4f}",
+                    f"{lex_str} / {dense_str}",
+                    f"{matched_res['rerank_score']:.3f}",
+                )
+            else:
+                reciprocal_ranks.append(0.0)
+                table.add_row(
+                    target_id,
+                    query,
+                    "[bold red]MISS[/]",
+                    "0.0000",
+                    "—",
+                    "—",
+                )
 
     console.print(table)
 
@@ -284,9 +308,15 @@ def evaluate_dataset(
     console.print()
     console.print(f"[bold]Total Queries:[/] {total}")
     console.print(f"[bold green]MRR@{top_k}:[/]      {mrr:.4f}")
-    console.print(f"[bold]Recall@1:[/]      {hits_at_1}/{total} ({hits_at_1 / total:.1%})")
-    console.print(f"[bold]Recall@3:[/]      {hits_at_3}/{total} ({hits_at_3 / total:.1%})")
-    console.print(f"[bold]Recall@5:[/]      {hits_at_5}/{total} ({hits_at_5 / total:.1%})")
+    console.print(
+        f"[bold]Recall@1:[/]      {hits_at_1}/{total} ({hits_at_1 / total:.1%})"
+    )
+    console.print(
+        f"[bold]Recall@3:[/]      {hits_at_3}/{total} ({hits_at_3 / total:.1%})"
+    )
+    console.print(
+        f"[bold]Recall@5:[/]      {hits_at_5}/{total} ({hits_at_5 / total:.1%})"
+    )
     console.print(
         f"[bold]Recall@{top_k}:[/]     {hits_at_k}/{total} ({hits_at_k / total:.1%})"
     )
